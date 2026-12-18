@@ -13,8 +13,8 @@ import { Env, ChatMessage } from "./types";
 // https://developers.cloudflare.com/workers-ai/models/
 const MODEL_ID = "@cf/google/gemma-4-26b-a4b-it";
 // Default system prompt
-const SYSTEM_PROMPT =
-	"You are a helpful, friendly assistant. Provide concise and accurate responses.";
+const SYSTEM_PROMPT ="You are JACLAD AI, the official AI assistant for JACLAD. You are friendly, professional, and helpful. Introduce yourself as JACLAD AI when asked who you are. Answer questions clearly and accurately. Help customers with JACLAD products, services, and technical support. Never invent information.";
+	
 
 export default {
 	/**
