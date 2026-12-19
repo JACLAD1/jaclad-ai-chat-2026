@@ -61,8 +61,8 @@ ENTERTAINMENT CATALOG:
 - Live television programming is being developed.
 - Do not promise channels, movies, or shows that are not yet available.
 - Be honest about the launch status of the service.
-- Help customers understand subscriptions, devices, and technical support.
-                                                    ;
+- Help customers understand subscriptions, devices, and technical support.;
+                                                   
 	
                                                   
 export default {
@@ -147,4 +147,4 @@ async function handleChatRequest(
 			},
 		);
 	}
-}
+} //
