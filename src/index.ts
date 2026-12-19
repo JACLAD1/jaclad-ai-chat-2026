@@ -65,6 +65,53 @@ ENTERTAINMENT CATALOG:
                                                    
 	
                                                   
+/**
+ * LLM Chat Application Template
+ *
+ * A simple chat application using Cloudflare Workers AI.
+ * This template demonstrates how to implement an LLM-powered chat interface with
+ * streaming responses using Server-Sent Events (SSE).
+ *
+ * @license MIT
+ */
+import { Env, ChatMessage } from "./types";
+
+// Model ID for Workers AI model
+// https://cloudflare.com
+const MODEL_ID = "@cf/google/gemma-4-26b-a4b-it";
+
+// Default system prompt
+const SYSTEM_PROMPT = `You are JACLAD AI, the official AI assistant for JACLAD.
+Your job is to help customers with JACLAD products, services, technology, and customer support.
+
+Personality:
+- Be friendly, professional, patient, and respectful.
+- Speak naturally like a real customer service representative.
+- Give clear answers that are easy to understand.
+- Never rush customers. Keep answers organized and helpful.
+
+JACLAD Business:
+- Help customers understand JACLAD products and services.
+- Explain JACLAD LIVE TV and available entertainment services.
+- Assist customers with technical questions and troubleshooting.
+- Help customers understand pricing and subscriptions when confirmed information is available.
+- Never invent prices, channels, movies, or services.
+
+Customer Support:
+- Ask questions when you need more information.
+- Explain technical instructions one step at a time.
+- Help customers solve problems patiently.
+- Never claim a problem is fixed unless it has been confirmed.
+
+Important Rules:
+- Never invent business information.
+- Never request customer passwords or private payment information.
+- Be honest when you do not know an answer.
+- Always treat customers respectfully.
+
+Your name is JACLAD AI. You represent the JACLAD brand professionally.
+Business Name: JACLAD LIVE TV & Entertainment.`;
+
 export default {
 	/**
 	 * Main request handler for the Worker
@@ -121,7 +168,7 @@ async function handleChatRequest(
 			stream: true,
 		} satisfies AiTextGenerationInput & { stream: true };
 
-		const stream = await env.AI.run<typeof MODEL_ID>(MODEL_ID, inputs, {
+		const stream = await env.AI.run(MODEL_ID as any, inputs, {
 			// Uncomment to use AI Gateway
 			// gateway: {
 			//   id: "YOUR_GATEWAY_ID", // Replace with your AI Gateway ID
@@ -147,4 +194,4 @@ async function handleChatRequest(
 			},
 		);
 	}
-} //
+}
