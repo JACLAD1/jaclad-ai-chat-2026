@@ -194,7 +194,98 @@
 <h3>ORDER YOUR DEVICE</h3>
 
 <p>Order your JACLAD LIVE TV device and have it shipped directly to your home.</p>
+<h3 style="color:#f6821f;">CUSTOMER DEVICE ORDER FORM</h3>
 
+<form id="device-order" style="text-align:left;max-width:450px;margin:auto;">
+
+<label>Full Name:</label>
+<input id="customer-name" type="text" required style="width:100%;padding:10px;margin:5px 0 15px;">
+
+<label>Phone Number:</label>
+<input id="customer-phone" type="tel" required style="width:100%;padding:10px;margin:5px 0 15px;">
+
+<label>Shipping Address:</label>
+<input id="customer-address" type="text" required style="width:100%;padding:10px;margin:5px 0 15px;">
+
+<label>City:</label>
+<input id="customer-city" type="text" required style="width:100%;padding:10px;margin:5px 0 15px;">
+
+<label>State:</label>
+<input id="customer-state" type="text" required style="width:100%;padding:10px;margin:5px 0 15px;">
+
+<label>ZIP Code:</label>
+<input id="customer-zip" type="text" required style="width:100%;padding:10px;margin:5px 0 15px;">
+
+<label>Number of Devices:</label>
+<select id="device-quantity" style="width:100%;padding:10px;margin:5px 0 15px;">
+<option value="1">1 Device</option>
+<option value="2">2 Devices</option>
+<option value="3">3 Devices</option>
+<option value="4">4 Devices</option>
+<option value="5">5 Devices</option>
+<option value="6">6 Devices</option>
+</select>
+
+<div style="background:#fff;padding:15px;color:#111;border-radius:8px;">
+<p>Device Total: <strong id="device-total">$50</strong></p>
+<p>Monthly Subscription: <strong id="monthly-total">$40</strong></p>
+</div>
+
+<label>Special Instructions:</label>
+<textarea id="customer-notes" style="width:100%;padding:10px;margin:5px 0 15px;"></textarea>
+
+<button type="submit" style="width:100%;padding:14px;background:#f6821f;color:white;border:0;border-radius:6px;font-weight:bold;">
+SUBMIT DEVICE ORDER
+</button>
+
+</form>
+
+<script>
+const quantity = document.getElementById("device-quantity");
+
+function updatePricing() {
+    const count = Number(quantity.value);
+    document.getElementById("device-total").textContent =
+        "$" + (count * 50);
+
+    document.getElementById("monthly-total").textContent =
+        "$" + (40 + (count - 1) * 10);
+}
+
+quantity.addEventListener("change", updatePricing);
+
+document.getElementById("device-order").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const count = Number(quantity.value);
+
+    const message =
+        "JACLAD LIVE TV DEVICE ORDER\n\n" +
+        "Name: " + document.getElementById("customer-name").value + "\n" +
+        "Phone: " + document.getElementById("customer-phone").value + "\n" +
+        "Address: " + document.getElementById("customer-address").value + "\n" +
+        "City: " + document.getElementById("customer-city").value + "\n" +
+        "State: " + document.getElementById("customer-state").value + "\n" +
+        "ZIP: " + document.getElementById("customer-zip").value + "\n" +
+        "Devices: " + count + "\n" +
+        "Device Total: $" + (count * 50) + "\n" +
+        "Monthly Subscription: $" + (40 + (count - 1) * 10) + "\n" +
+        "Notes: " + document.getElementById("customer-notes").value;
+
+    window.location.href =
+        "sms:7405649008?body=" + encodeURIComponent(message);
+});
+</script>
+
+
+
+
+
+
+
+
+
+	
 <h3>ONLINE CUSTOMER SUPPORT</h3>
 
 <p>Get online assistance with device setup, subscriptions, and technical support.</p>
