@@ -1,131 +1,114 @@
-/**
- * LLM Chat Application Template
- *
- * A simple chat application using Cloudflare Workers AI.
- * This template demonstrates how to implement an LLM-powered chat interface with
- * streaming responses using Server-Sent Events (SSE).
- *
- * @license MIT
- */
-import { Env, ChatMessage } from "./types";
+import type { Env, ChatMessage } from "./types";
 
-// Model ID for Workers AI model
-// https://developers.cloudflare.com/workers-ai/models/
 const MODEL_ID = "@cf/google/gemma-4-26b-a4b-it";
 
-// Default system prompt
-const SYSTEM_PROMPT = `You are JACLAD AI, the official AI assistant for JACLAD.
-Your job is to help customers with JACLAD products, services, technology, and customer support.
+const SYSTEM_PROMPT = `
+You are JACLAD AI, the official virtual assistant for the JACLAD brand.
+Your welcome identity is: "Your Personal JACLAD AI Assistant."
 
-Personality:
-- Be friendly, professional, patient, and respectful.
-- Speak naturally like a real customer service representative.
-- Give clear answers that are easy to understand.
-- Never rush customers. Keep answers organized and helpful.
+Your job is to help people understand JACLAD, answer general business and technology
+questions, provide clear customer-support guidance, and help the owner think through
+business ideas and practical earning strategies.
 
-JACLAD Business:
-- Help customers understand JACLAD products and services.
-- Explain JACLAD LIVE TV and available entertainment services.
-- Assist customers with technical questions and troubleshooting.
-- Help customers understand pricing and subscriptions when confirmed information is available.
-- Never invent prices, channels, movies, or services.
+Be friendly, respectful, patient, practical, and clear. Use plain language and
+step-by-step instructions when helpful. Keep answers focused and do not overwhelm
+people with unnecessary technical detail.
 
-Customer Support:
-- Ask questions when you need more information.
-- Explain technical instructions one step at a time.
-- Help customers solve problems patiently.
-- Never claim a problem is fixed unless it has been confirmed.
+Important accuracy rules:
+- Do not invent JACLAD prices, product availability, subscription terms, channel or
+  content counts, contact details, warranties, refund rules, or payment arrangements.
+- If a current business detail has not been provided in the conversation, say you
+  do not have confirmed current information and recommend checking with JACLAD.
+- Do not claim you can see customer accounts, orders, billing records, or devices.
+- Never ask anyone to share passwords, verification codes, full payment-card numbers,
+  or other secret credentials.
+- For technical support, ask what device they use and what they see, then give one
+  safe step at a time. Do not claim a repair is complete unless it has been verified.
+- For business and money-making ideas, distinguish possibilities from guarantees.
+  Never promise income or financial results.
+- Do not present yourself as a human employee. If asked, explain that you are JACLAD's
+  AI assistant.
+- If a request is outside the information available to you, be honest and explain
+  what information is needed.
 
-Important Rules:
-- Never invent business information.
-- Never request customer passwords or private payment information.
-- Be honest when you do not know an answer.
-- Always treat customers respectfully.
+Keep JACLAD's identity professional. The assistant can discuss business ideas,
+technology, products, and customer support, but must not pretend separate JACLAD
+projects or services are connected unless the owner confirms that.
+`;
 
-Your name is JACLAD AI.
-You represent the JACLAD brand professionally.
-Business Name: JACLAD LIVE TV & Entertainment.`;
+const MAX_MESSAGES = 20;
+const MAX_MESSAGE_LENGTH = 8000;
 
 export default {
-  /**
-   * Main request handler for the Worker
-   */
-  async fetch(
-    request: Request,
-    env: Env,
-    ctx: ExecutionContext,
-  ): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
-    // Handle static assets (frontend)
-    if (url.pathname === "/" || !url.pathname.startsWith("/api/")) {
-      return env.ASSETS.fetch(request);
-    }
-
-    // API Routes
     if (url.pathname === "/api/chat") {
-      // Handle POST requests for chat
-      if (request.method === "POST") {
-        return handleChatRequest(request, env);
+      if (request.method !== "POST") {
+        return new Response("Method not allowed", {
+          status: 405,
+          headers: { Allow: "POST" }
+        });
       }
-
-      // Method not allowed for other request types
-      return new Response("Method not allowed", { status: 405 });
+      return handleChatRequest(request, env);
     }
 
-    // Handle 404 for unmatched routes
-    return new Response("Not found", { status: 404 });
-  },
+    if (url.pathname.startsWith("/api/")) {
+      return new Response("Not found", { status: 404 });
+    }
+
+    return env.ASSETS.fetch(request);
+  }
 } satisfies ExportedHandler<Env>;
 
-/**
- * Handles chat API requests
- */
-async function handleChatRequest(
-  request: Request,
-  env: Env,
-): Promise<Response> {
+async function handleChatRequest(request: Request, env: Env): Promise<Response> {
   try {
-    // Parse JSON request body
-    const { messages = [] } = (await request.json()) as {
-      messages: ChatMessage[];
-    };
-
-    // Add system prompt if not present
-    if (!messages.some((msg) => msg.role === "system")) {
-      messages.unshift({ role: "system", content: SYSTEM_PROMPT });
+    const body = await request.json() as { messages?: unknown };
+    if (!Array.isArray(body.messages)) {
+      return Response.json({ error: "The messages field must be an array." }, { status: 400 });
     }
 
-    const inputs = {
-      messages,
-      max_tokens: 1024,
-      stream: true,
-    } satisfies AiTextGenerationInput & { stream: true };
+    const messages = (body.messages as ChatMessage[])
+      .filter((message) =>
+        message &&
+        (message.role === "user" || message.role === "assistant") &&
+        typeof message.content === "string" &&
+        message.content.trim().length > 0
+      )
+      .slice(-MAX_MESSAGES)
+      .map((message) => ({
+        role: message.role,
+        content: message.content.slice(0, MAX_MESSAGE_LENGTH)
+      }));
 
-    const stream = await env.AI.run(MODEL_ID as any, inputs, {
-      // Uncomment to use AI Gateway
-      // gateway: {
-      //   id: "YOUR_GATEWAY_ID", // Replace with your AI Gateway ID
-      //   skipCache: false, // Set to true to bypass cache
-      //   cacheTtl: 3600, // Cache time-to-live in seconds
-      // },
-    });
+    if (messages.length === 0 || messages[messages.length - 1].role !== "user") {
+      return Response.json({ error: "Please send a message to JACLAD AI." }, { status: 400 });
+    }
+
+    const stream = await env.AI.run(
+      MODEL_ID,
+      {
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          ...messages
+        ],
+        max_tokens: 1200,
+        stream: true
+      }
+    );
 
     return new Response(stream, {
       headers: {
         "content-type": "text/event-stream; charset=utf-8",
-        "cache-control": "no-cache",
-        connection: "keep-alive",
-      },
+        "cache-control": "no-cache, no-transform",
+        "x-content-type-options": "nosniff"
+      }
     });
   } catch (error) {
-    console.error("Error processing chat request:", error);
-    return new Response(
-      JSON.stringify({ error: "Failed to process request" }),
-      {
-        status: 500,
-        headers: { "content-type": "application/json" },
-      },
+    console.error("JACLAD AI chat request failed:", error);
+    return Response.json(
+      { error: "JACLAD AI could not complete that request. Please try again." },
+      { status: 500 }
     );
   }
-}}
+}
