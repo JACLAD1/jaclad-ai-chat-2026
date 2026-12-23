@@ -18,5 +18,13 @@
 	"ai": {
 		"binding": "AI"
 	},
-	"upload_source_maps": true
+"d1_databases": [
+    {
+        "binding": "DB",
+        "database_name": "jaclad-customer-support",
+        "database_id": "7665a4d8-f373-4030-a8b7-1c4db6b3a2b8"
+    }
+],
+"upload_source_maps": true
+
 }
