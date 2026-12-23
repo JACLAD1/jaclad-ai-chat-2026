@@ -183,6 +183,7 @@ paypal.HostedButtons({
 					autofocus
 				></textarea>
 				<button id="send-button">Send</button>
+				<button type="button" id="voice-toggle" onclick="jacladToggleVoice()">Voice ON</button>
 			</div>
 		</div>
 <section id="live-tv" style="margin:30px 0;padding:25px;background:#111827;color:white;border-radius:12px;text-align:center;">
@@ -321,7 +322,10 @@ JACLAD LIVE TV — Entertainment Delivered.
 		<!-- Chat app script -->
 		<script src="chat.js"></script>
 		<script>
+let jacladVoiceEnabled = true;
+
 function jacladSpeak(text) {
+    if (!jacladVoiceEnabled) return;
     if (!("speechSynthesis" in window)) {
         alert("Voice is not supported on this browser.");
         return;
@@ -340,6 +344,16 @@ function jacladSpeak(text) {
 
 function jacladStopVoice() {
     window.speechSynthesis.cancel();
+}
+			function jacladToggleVoice() {
+    jacladVoiceEnabled = !jacladVoiceEnabled;
+
+    if (!jacladVoiceEnabled) {
+        jacladStopVoice();
+    }
+
+    document.getElementById("voice-toggle").textContent =
+        jacladVoiceEnabled ? "Voice ON" : "Voice OFF";
 }
 </script>
 	</body>
