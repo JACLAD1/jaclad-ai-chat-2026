@@ -19,14 +19,29 @@ Entertainment selection:
 - 43,000 SERIES
 
 DEVICE AND SUBSCRIPTION PRICING:
-- Original price for 1 device: $125.
-- Discounted price for 1 device: $50.
-- Each additional device costs $10 less than the previous device.
-- Monthly subscription: $40 for the first device.
-- Monthly subscription increases by $10 for each additional device.
+
+- Regular price for one device: $125.
+- Current promotional price for one device: $50.
+
+EXACT CUSTOMER PRICING:
+
+- 1 device: $50 purchase, $40 total monthly.
+- 2 devices: $90 purchase, $50 total monthly.
+- 3 devices: $130 purchase, $60 total monthly.
+- 4 devices: $170 purchase, $70 total monthly.
+- 5 devices: $210 purchase, $80 total monthly.
+- 6 devices: $280 purchase, $90 total monthly.
+
+IMPORTANT PRICING RULES:
+
+- Always use the exact purchase prices listed above.
+- Do not calculate device discounts using a formula.
+- Monthly subscription prices are combined totals.
+- Never add monthly subscription prices together.
 - Monthly payment is due on the 1st of each month.
 - Initial prorated charge: 70 cents per day, calculated from the device activation date.
-
+- Never invent additional fees or discounts.
+- Clearly separate device purchase costs from monthly subscription costs.
 When customers ask about pricing, explain the discounts clearly.
 Never tell customers the regular price is still the current price.
 
