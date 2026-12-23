@@ -129,7 +129,31 @@ async function handleChatRequest(request: Request, env: Env): Promise<Response> 
         { status: 400 }
       );
     }
+    const latestMessage = messages[messages.length - 1].content;
 
+    const customerName = latestMessage.match(
+     /(?:my name is|name:)\s*([^\n.!]+)/i
+    );
+
+    const phoneNumber = latestMessage.match(
+      /(?:\+1[\s-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/
+    );
+
+    if (
+      customerName &&
+      phoneNumber &&
+      /contact me|call me|callback/i.test(latestMessage)
+    ) {
+      await env.DB.prepare(
+        "INSERT INTO customer_requests (customer_name, phone_number, request_type, details, status) VALUES (?, ?, ?, ?, ?)"
+      ).bind(
+        customerName[1].trim(),
+        phoneNumber[0],
+        "Customer Support",
+        latestMessage,
+        "pending"
+      ).run();
+    }
     const stream = await env.AI.run(
       MODEL_ID,
       {
