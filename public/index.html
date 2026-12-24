@@ -335,7 +335,7 @@ function jacladSpeak(text) {
 
     window.speechSynthesis.cancel();
 
-    const voice = new SpeechSynthesisUtterance(text);
+   const voice = new SpeechSynthesisUtterance(text.replace(/\b(?:jaclad|jack lad)\b/gi, "jack lad").replace(/\*/g, ""));
     voice.lang = "en-US";
     voice.rate = 0.90;
     voice.pitch = 1;
