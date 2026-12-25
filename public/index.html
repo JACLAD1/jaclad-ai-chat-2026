@@ -319,7 +319,52 @@ document.getElementById("device-order").addEventListener("submit", function(e) {
 <p style="color:#f6821f;font-weight:bold;">
 JACLAD LIVE TV — Entertainment Delivered.
 </p>
+<div style="text-align:center; margin:20px auto;">
+  <button type="button" onclick="shareJaclad()"
+    style="background:#123a8c;
+    color:white;
+    padding:15px 25px;
+    border:2px solid white;
+    border-radius:12px;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+    width:100%;
+    max-width:350px;">
+    🔗 SHARE JACLAD LIVE TV
+  </button>
 
+  <p id="share-status" role="status"
+     style="margin-top:10px;"></p>
+</div>
+
+<script>
+async function shareJaclad() {
+  const url = "https://jacladlivetv.com/";
+  const status = document.getElementById("share-status");
+  status.textContent = "";
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "JACLAD LIVE TV",
+        text: "Your Entertainment. Your Way. Explore JACLAD LIVE TV today!",
+        url: url
+      });
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(url);
+    status.textContent = "Website link copied! Ready to share.";
+  } catch {
+    window.prompt("Copy this website link:", url);
+  }
+}
+</script>
 </section>
 		<footer>
 			
