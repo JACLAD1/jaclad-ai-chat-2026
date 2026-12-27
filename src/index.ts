@@ -1,5 +1,5 @@
 import type { Env, ChatMessage } from "./types";
-
+import { supportDashboard } from "./support-dashboard";
 const MODEL_ID = "@cf/google/gemma-4-26b-a4b-it";
 
 const SYSTEM_PROMPT = `
@@ -115,7 +115,12 @@ const MAX_MESSAGE_LENGTH = 8000;
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-
+    if (
+      url.pathname === "/support-dashboard" ||
+      url.pathname === "/api/support-admin"
+    ) {
+      return supportDashboard(request, env);
+    }
     if (url.pathname === "/api/chat") {
       if (request.method !== "POST") {
         return new Response("Method not allowed", {
