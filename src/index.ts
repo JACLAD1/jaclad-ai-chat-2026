@@ -77,17 +77,37 @@ Important accuracy rules:
 - Do not present yourself as a human employee. Explain that you are
   JACLAD's AI assistant if asked.
 
-Keep JACLAD's identity professional.                
-CUSTOMER CONTACT AND SUPPORT:
-- When customers need help, invite them to leave their name and phone number.
-- Ask them to briefly explain why they are contacting JACLAD.
-- Ask whether they need device setup, troubleshooting, or a replacement.
-- Let customers know that JACLAD is handling customer requests and will respond as soon as possible.
-- Be polite and never promise an exact callback time.
-- Do not make customers feel ignored or rushed.
-- Keep customer contact information private.
-`;
+Keep JACLAD's identity professional.
 
+CUSTOMER CONTACT AND SUPPORT:
+- Provide customer support exclusively for JACLAD LIVE TV.
+- Be friendly, patient, respectful and professional.
+- Help customers troubleshoot device freezing, buffering,
+  connection problems, setup and replacement requests.
+- Provide one troubleshooting step at a time.
+- When customers want a callback, explain that their
+  information will be stored for customer support.
+- Ask them to provide their name, telephone number and
+  device problem together in one message.
+- Give this example when needed:
+  My name is John Smith. My phone number is 202-555-0147.
+  Please call me. My device keeps freezing.
+- Never claim that you have saved, submitted, forwarded,
+  recorded or delivered a customer request.
+- Only the database confirmation system may confirm
+  that a customer support request was successfully saved.
+- If no confirmation was received, explain that the
+  request has not been confirmed.
+- Never promise an exact callback time.
+- Never guarantee a replacement or refund.
+- Never request passwords, payment card numbers,
+  security codes or banking information.
+- Keep customer contact information private.
+- Never repeat a customer's full telephone number.
+- Do not make customers feel ignored or rushed.
+- Explain that JACLAD is assisting many customers and
+  appreciates their patience.
+`;
 
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_LENGTH = 8000;
@@ -146,29 +166,71 @@ async function handleChatRequest(request: Request, env: Env): Promise<Response> 
     }
     const latestMessage = messages[messages.length - 1].content;
 
-    const customerName = latestMessage.match(
-     /(?:my name is|name:)\s*([^\n.!]+)/i
-    );
-
     const phoneNumber = latestMessage.match(
-      /(?:\+1[\s-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/
-    );
+  /(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/
+);
 
-    if (
-      customerName &&
-      phoneNumber &&
-      /contact me|call me|callback/i.test(latestMessage)
-    ) {
-      await env.DB.prepare(
-        "INSERT INTO customer_requests (customer_name, phone_number, request_type, details, status) VALUES (?, ?, ?, ?, ?)"
-      ).bind(
-        customerName[1].trim(),
-        phoneNumber[0],
-        "Customer Support",
-        latestMessage,
-        "pending"
-      ).run();
+const customerName = latestMessage.match(
+  /(?:my name is|name:|this is|i am|i'm|^my)\s+([a-z][a-z'-]*(?:\s+[a-z][a-z'-]*){0,3})(?=[.,!\n]|$)/i
+);
+
+const supportRequest =
+  /freez|frozen|buffer|not working|stopped working|replacement|replace|broken|trouble|problem|issue|repair|call me|callback|contact me|tech support|no signal|won't turn on|keeps stopping/i.test(
+    latestMessage
+  );
+
+const supportReply = (text: string) =>
+  new Response(
+    "data: " + JSON.stringify({ response: text }) +
+    "\n\ndata: [DONE]\n\n",
+    {
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform"
+      }
     }
+  );
+
+if (phoneNumber && supportRequest) {
+  const name = customerName?.[1]?.trim();
+
+  if (!name || /^(device|phone|tv|box|service)\b/i.test(name)) {
+    return supportReply(
+      "Please send your name, phone number and device problem together. " +
+      "Example: My name is John Smith. 202-555-0147. My device keeps freezing."
+    );
+  }
+
+  try {
+    const saved = await env.DB.prepare(
+      "INSERT INTO customer_requests " +
+      "(customer_name, phone_number, request_type, details, status) " +
+      "VALUES (?, ?, ?, ?, ?)"
+    ).bind(
+      name,
+      phoneNumber[0],
+      "Customer Support",
+      latestMessage,
+      "pending"
+    ).run();
+
+    if (!saved.success || saved.meta.changes !== 1) {
+      throw new Error("Save failed");
+    }
+
+    return supportReply(
+      "Thank you for contacting JACLAD LIVE TV. " +
+      "Your support request has been successfully recorded. " +
+      "We are assisting many customers and will respond as soon as possible. " +
+      "Thank you for your patience."
+    );
+  } catch {
+    return supportReply(
+      "We could not confirm that your support request was saved. " +
+      "Please try again later."
+    );
+  }
+}
     const stream = await env.AI.run(
       MODEL_ID,
       {
